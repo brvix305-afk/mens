@@ -1,0 +1,4718 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+<meta charset="UTF-8">
+<meta name="viewport"
+      content="width=device-width, initial-scale=1.0">
+
+<title>MineLab V2 | Advanced Probability Engine</title>
+
+<style>
+:root {
+    --bg: #060a12;
+    --panel: #101927;
+    --secondary: #0b1320;
+    --border: #23344c;
+    --text: #ecf3ff;
+    --muted: #8da1bc;
+    --cyan: #22d3ee;
+    --blue: #3b82f6;
+    --green: #34d399;
+    --red: #fb7185;
+    --orange: #fbbf24;
+    --purple: #a78bfa;
+}
+
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    min-height: 100vh;
+    font-family: Inter, Arial, sans-serif;
+    color: var(--text);
+    background:
+        radial-gradient(
+            ellipse at 50% 0%,
+            #102646,
+            transparent 60%
+        ),
+        var(--bg);
+}
+
+button, input, select {
+    font-family: inherit;
+}
+
+.container {
+    width: min(1240px, 100%);
+    margin: auto;
+    padding: 25px 18px;
+}
+
+header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 15px;
+    flex-wrap: wrap;
+    margin-bottom: 25px;
+}
+
+.logo {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+}
+
+.logo-icon {
+    width: 54px;
+    height: 54px;
+    display: grid;
+    place-items: center;
+    border-radius: 16px;
+    background: linear-gradient(145deg, #164e63, #082f49);
+    color: var(--cyan);
+    border: 1px solid #267c98;
+    font-size: 30px;
+    box-shadow: 0 0 30px #22d3ee18;
+}
+
+h1 {
+    font-size: 29px;
+    letter-spacing: 1px;
+    margin: 0;
+}
+
+h1 span {
+    color: var(--cyan);
+}
+
+.version {
+    font-size: 12px;
+    color: var(--purple);
+    vertical-align: top;
+}
+
+.subtitle {
+    color: var(--muted);
+    font-size: 12px;
+    margin-top: 6px;
+}
+
+.status {
+    border: 1px solid #145640;
+    background: #072c25;
+    color: var(--green);
+    padding: 10px 16px;
+    border-radius: 30px;
+    font-size: 12px;
+    font-weight: bold;
+}
+
+.panel {
+    background: linear-gradient(
+        145deg,
+        #111d2e,
+        #0e1624
+    );
+    border: 1px solid var(--border);
+    border-radius: 19px;
+    padding: 21px;
+    box-shadow: 0 10px 35px #0002;
+    min-width: 0;
+}
+
+.title {
+    font-size: 17px;
+    font-weight: bold;
+    margin: 0 0 20px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.title::before {
+    content: "";
+    width: 4px;
+    height: 20px;
+    border-radius: 5px;
+    background: var(--cyan);
+}
+
+.top-stats {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 15px;
+    margin-bottom: 20px;
+}
+
+.metric {
+    background: #0b1524;
+    border-radius: 15px;
+    border: 1px solid var(--border);
+    padding: 19px;
+    min-width: 0;
+}
+
+.metric-label {
+    text-transform: uppercase;
+    letter-spacing: 0.6px;
+    color: var(--muted);
+    font-size: 11px;
+    font-weight: bold;
+}
+
+.metric-number {
+    font-size: clamp(20px, 3vw, 31px);
+    font-weight: bold;
+    margin: 12px 0 7px;
+    overflow-wrap: anywhere;
+}
+
+.metric-description {
+    font-size: 11px;
+    color: var(--muted);
+    line-height: 1.5;
+}
+
+.green { color: var(--green); }
+.red { color: var(--red); }
+.cyan { color: var(--cyan); }
+.orange { color: var(--orange); }
+.purple { color: var(--purple); }
+.muted { color: var(--muted); }
+
+.main-layout {
+    display: grid;
+    grid-template-columns: 285px minmax(0, 1fr) 275px;
+    gap: 18px;
+}
+
+.field {
+    margin-bottom: 17px;
+}
+
+label {
+    display: block;
+    margin-bottom: 8px;
+    color: var(--muted);
+    font-size: 13px;
+}
+
+input, select {
+    width: 100%;
+    padding: 13px;
+    color: var(--text);
+    font-size: 14px;
+    border: 1px solid #2c4260;
+    border-radius: 10px;
+    background: #080f1b;
+    outline: none;
+}
+
+input:focus, select:focus {
+    border-color: var(--cyan);
+}
+
+button {
+    width: 100%;
+    cursor: pointer;
+    font-size: 13px;
+    font-weight: bold;
+    padding: 14px;
+    border: 0;
+    border-radius: 11px;
+    transition: transform 0.2s, filter 0.2s;
+}
+
+button:hover:not(:disabled) {
+    transform: translateY(-2px);
+    filter: brightness(1.13);
+}
+
+button:active:not(:disabled) {
+    transform: scale(0.98);
+}
+
+button:disabled,
+select:disabled,
+input:disabled {
+    opacity: 0.42;
+    cursor: not-allowed;
+}
+
+.primary {
+    background: linear-gradient(135deg, #22d3ee, #38bdf8);
+    color: #03141e;
+}
+
+.secondary {
+    background: #223653;
+    color: #e8f0ff;
+}
+
+.success {
+    background: #34d399;
+    color: #042b21;
+}
+
+.danger {
+    background: #a92f49;
+    color: #fff;
+}
+
+.outline {
+    background: transparent;
+    color: var(--muted);
+    border: 1px solid var(--border);
+}
+
+.buttons {
+    display: grid;
+    gap: 10px;
+}
+
+.divider {
+    height: 1px;
+    background: var(--border);
+    margin: 20px 0;
+}
+
+.notice {
+    margin-top: 16px;
+    padding: 13px;
+    background: #0a1728;
+    border-radius: 12px;
+    border: 1px solid #203956;
+    font-size: 12px;
+    color: #9eb4d0;
+    line-height: 1.7;
+}
+
+.grid {
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 10px;
+    max-width: 500px;
+    margin: 20px auto;
+}
+
+.cell {
+    padding: 0;
+    position: relative;
+    aspect-ratio: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    border-radius: 13px;
+    border: 1px solid #314b70;
+    background:
+        linear-gradient(145deg, #1c3150, #0b172a);
+    box-shadow:
+        inset 0 2px 3px #ffffff07,
+        0 5px 9px #0002;
+    color: #a1b9d9;
+    font-size: 19px;
+    font-weight: bold;
+    min-width: 0;
+}
+
+.cell:disabled {
+    opacity: 1;
+}
+
+.cell small {
+    margin-top: 5px;
+    font-size: 10px;
+    color: #7695bb;
+    font-weight: normal;
+}
+
+.cell.candidate {
+    background: linear-gradient(145deg, #0e7490, #083344);
+    border: 2px solid #22d3ee;
+    color: #fff;
+    box-shadow: 0 0 22px #22d3ee28;
+}
+
+.cell.candidate small {
+    color: #a5f3fc;
+}
+
+.cell.revealed {
+    background: linear-gradient(145deg, #065f46, #022c22);
+    border: 1px solid #34d399;
+    color: #6ee7b7;
+}
+
+.cell.revealed small {
+    color: #a7f3d0;
+}
+
+.cell.exploded {
+    background: linear-gradient(145deg, #7f1d1d, #450a0a);
+    border: 2px solid #fb7185;
+    color: #fecdd3;
+    box-shadow: 0 0 22px #fb718540;
+}
+
+.cell.exploded small {
+    color: #fda4af;
+}
+
+.legend {
+    display: flex;
+    gap: 15px;
+    justify-content: center;
+    flex-wrap: wrap;
+    font-size: 11px;
+    color: var(--muted);
+}
+
+.legend-item {
+    display: flex;
+    gap: 6px;
+    align-items: center;
+}
+
+.dot {
+    width: 10px;
+    height: 10px;
+    border-radius: 3px;
+}
+
+.progress {
+    height: 9px;
+    background: #060d18;
+    border-radius: 30px;
+    overflow: hidden;
+    margin: 15px 0;
+}
+
+.progress-fill {
+    height: 100%;
+    width: 0%;
+    background: var(--green);
+    transition: width 0.35s;
+}
+
+.selection {
+    background: #071c2c;
+    border: 1px solid #164e63;
+    padding: 14px;
+    color: var(--cyan);
+    font-size: 15px;
+    font-weight: bold;
+    text-align: center;
+    border-radius: 12px;
+    margin: 18px 0;
+    line-height: 1.6;
+}
+
+.center {
+    text-align: center;
+}
+
+.small {
+    font-size: 12px;
+    line-height: 1.6;
+    color: var(--muted);
+}
+
+.result-actions {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+}
+
+.info-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+    font-size: 13px;
+    padding: 14px 0;
+    border-bottom: 1px solid #21334a;
+}
+
+.info-row span {
+    color: var(--muted);
+}
+
+.info-row strong {
+    text-align: right;
+    overflow-wrap: anywhere;
+}
+
+.ring {
+    width: 154px;
+    height: 154px;
+    border-radius: 50%;
+    margin: 15px auto 24px;
+    padding: 11px;
+    background: conic-gradient(
+        var(--green) 0%,
+        #1f3048 0%
+    );
+}
+
+.ring-inner {
+    width: 100%;
+    height: 100%;
+    border-radius: 50%;
+    background: #0c1726;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+}
+
+.ring-value {
+    font-size: 26px;
+    font-weight: bold;
+    color: var(--green);
+}
+
+.ring-label {
+    font-size: 10px;
+    color: var(--muted);
+    margin-top: 6px;
+    text-transform: uppercase;
+}
+
+.section {
+    margin-top: 20px;
+}
+
+.analytics {
+    display: grid;
+    grid-template-columns: 1.5fr 1fr;
+    gap: 18px;
+}
+
+.chart-wrapper {
+    width: 100%;
+    height: 280px;
+    position: relative;
+}
+
+canvas {
+    width: 100%;
+    height: 100%;
+    display: block;
+}
+
+.chart-legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 20px;
+    font-size: 12px;
+    margin-top: 12px;
+}
+
+.table-wrap {
+    overflow-x: auto;
+}
+
+table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 13px;
+}
+
+th {
+    color: var(--muted);
+    font-weight: normal;
+    background: #0a1423;
+}
+
+th, td {
+    padding: 14px 12px;
+    border-bottom: 1px solid var(--border);
+    text-align: left;
+    white-space: nowrap;
+}
+
+tr.active {
+    background: #0d3546;
+}
+
+td.active-cell {
+    background: #0d3546;
+    color: var(--cyan);
+    font-weight: bold;
+}
+
+.toolbar {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+    margin-bottom: 17px;
+}
+
+.toolbar button {
+    width: auto;
+    padding: 11px 17px;
+}
+
+footer {
+    padding: 30px 5px;
+    font-size: 12px;
+    text-align: center;
+    color: var(--muted);
+    line-height: 1.8;
+}
+
+#toast {
+    position: fixed;
+    z-index: 100;
+    bottom: 25px;
+    left: 50%;
+    transform: translateX(-50%);
+    background: #12344c;
+    border: 1px solid var(--cyan);
+    border-radius: 12px;
+    padding: 15px 20px;
+    max-width: 90vw;
+    font-size: 13px;
+    display: none;
+}
+
+@media(max-width: 1050px) {
+    .main-layout {
+        grid-template-columns: 260px minmax(0, 1fr);
+    }
+
+    .analysis-panel {
+        grid-column: 1 / -1;
+    }
+
+    .analytics {
+        grid-template-columns: 1fr;
+    }
+}
+
+@media(max-width: 700px) {
+    .container {
+        padding: 16px 12px;
+    }
+
+    .main-layout {
+        grid-template-columns: 1fr;
+    }
+
+    .top-stats {
+        grid-template-columns: 1fr 1fr;
+        gap: 10px;
+    }
+
+    .panel {
+        padding: 16px;
+    }
+
+    .metric {
+        padding: 14px;
+    }
+
+    .grid {
+        gap: 7px;
+    }
+
+    .cell {
+        border-radius: 10px;
+        font-size: 17px;
+    }
+
+    .cell small {
+        font-size: 9px;
+    }
+
+    .toolbar button {
+        flex: 1 1 120px;
+    }
+
+    h1 {
+        font-size: 25px;
+    }
+
+    .chart-wrapper {
+        height: 240px;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+<header>
+
+    <div class="logo">
+
+        <div class="logo-icon">◆</div>
+
+        <div>
+            <h1>
+                MINE<span>LAB</span>
+                <sup class="version">V2.0</sup>
+            </h1>
+
+            <div class="subtitle">
+                Advanced Probability & Reliability Engine
+            </div>
+        </div>
+
+    </div>
+
+    <div class="status">
+        ● OFFLINE ENGINE
+    </div>
+
+</header>
+
+<!-- TOP STATISTICS -->
+
+<section class="top-stats">
+
+    <div class="metric">
+        <div class="metric-label">Safe probability</div>
+        <div id="safeProbability"
+             class="metric-number green">92.00%</div>
+        <div class="metric-description">
+            All selected cells safe
+        </div>
+    </div>
+
+    <div class="metric">
+        <div class="metric-label">Explosion risk</div>
+        <div id="mineRisk"
+             class="metric-number red">8.00%</div>
+        <div class="metric-description">
+            At least one mine
+        </div>
+    </div>
+
+    <div class="metric">
+        <div class="metric-label">Monte Carlo</div>
+        <div id="simulationResult"
+             class="metric-number cyan">--</div>
+        <div class="metric-description"
+             id="simulationDescription">
+            Simulation not started
+        </div>
+    </div>
+
+    <div class="metric">
+        <div class="metric-label">Observed accuracy</div>
+        <div id="observedAccuracy"
+             class="metric-number purple">--</div>
+        <div class="metric-description"
+             id="recordCount">
+            0 completed rounds
+        </div>
+    </div>
+
+</section>
+
+<!-- MAIN DASHBOARD -->
+
+<div class="main-layout">
+
+    <!-- CONFIGURATION -->
+
+    <aside class="panel">
+
+        <h2 class="title">Configuration</h2>
+
+        <div class="field">
+            <label for="mines">Number of mines</label>
+            <select id="mines"></select>
+        </div>
+
+        <div class="field">
+            <label for="picks">Candidate selections</label>
+            <select id="picks"></select>
+        </div>
+
+        <div class="field">
+            <label for="target">Probability target (%)</label>
+
+            <input
+                id="target"
+                type="number"
+                min="0"
+                max="100"
+                step="0.1"
+                value="90"
+            >
+        </div>
+
+        <div class="field">
+            <label for="multiplier">
+                Payout multiplier (×)
+            </label>
+
+            <input
+                id="multiplier"
+                type="number"
+                min="1"
+                max="1000000"
+                step="0.01"
+                placeholder="Auto"
+            >
+        </div>
+
+        <div class="field">
+            <label for="stake">Bet amount ($)</label>
+
+            <input
+                id="stake"
+                type="number"
+                min="0"
+                step="0.01"
+                value="10"
+            >
+        </div>
+
+        <div class="field">
+            <label for="iterations">Simulation rounds</label>
+
+            <select id="iterations">
+                <option value="1000">1,000</option>
+                <option value="10000">10,000</option>
+                <option value="100000">100,000</option>
+                <option value="500000">500,000</option>
+                <option value="1000000" selected>
+                    1,000,000
+                </option>
+            </select>
+        </div>
+
+        <div class="buttons">
+
+            <button id="generateBtn" class="primary">
+                ◆ Generate Candidates
+            </button>
+
+            <button id="simulateBtn" class="secondary">
+                Run Monte Carlo
+            </button>
+
+            <button id="resetBoardBtn" class="outline">
+                Reset Board
+            </button>
+
+        </div>
+
+        <div class="divider"></div>
+
+        <div class="small">
+            <strong class="cyan">
+                Interactive board mode
+            </strong>
+
+            <p>
+                Click an unopened cell to mark it as an
+                already-revealed safe gem. Click again to
+                remove the mark.
+            </p>
+
+            <p>
+                Revealed cells are excluded from future
+                candidate generation.
+            </p>
+        </div>
+
+        <div class="notice">
+            Candidates are sampled uniformly from unopened
+            cells. They are not detected mine-free locations.
+        </div>
+
+    </aside>
+
+    <!-- BOARD -->
+
+    <main class="panel">
+
+        <h2 class="title">Interactive Board</h2>
+
+        <div class="legend">
+
+            <div class="legend-item">
+                <div class="dot"
+                     style="background:#314b70"></div>
+                Unknown
+            </div>
+
+            <div class="legend-item">
+                <div class="dot"
+                     style="background:#22d3ee"></div>
+                Candidate
+            </div>
+
+            <div class="legend-item">
+                <div class="dot"
+                     style="background:#34d399"></div>
+                Revealed gem
+            </div>
+
+            <div class="legend-item">
+                <div class="dot"
+                     style="background:#fb7185"></div>
+                Marked mine
+            </div>
+
+        </div>
+
+        <div id="grid" class="grid"></div>
+
+        <div class="selection" id="selectionText">
+            Ready for analysis
+        </div>
+
+        <div class="progress">
+            <div id="probabilityBar"
+                 class="progress-fill"></div>
+        </div>
+
+        <div id="targetMessage"
+             class="center small"></div>
+
+        <div class="divider"></div>
+
+        <div class="result-actions">
+
+            <button id="winBtn"
+                    class="success"
+                    disabled>
+                ✓ All Safe
+            </button>
+
+            <button id="lossBtn"
+                    class="danger"
+                    disabled>
+                ✕ Mine Hit
+            </button>
+
+        </div>
+
+        <p class="small" style="margin-top:10px">
+            After a loss, click every mine the site reveals on
+            the board, then press Mine Hit. Marking all mines
+            feeds the learner and the placement audit.
+        </p>
+
+        <button id="voidBtn"
+                class="outline"
+                style="margin-top:10px"
+                disabled>
+            Cancel Untested Selection
+        </button>
+
+        <p class="small center">
+            Record every tested result to avoid selection bias.
+            A completed result resets the board for a new round.
+        </p>
+
+    </main>
+
+    <!-- ANALYSIS -->
+
+    <aside class="panel analysis-panel">
+
+        <h2 class="title">Live Analysis</h2>
+
+        <div id="probabilityRing" class="ring">
+
+            <div class="ring-inner">
+
+                <div id="ringValue" class="ring-value">
+                    92%
+                </div>
+
+                <div class="ring-label">
+                    All safe
+                </div>
+
+            </div>
+
+        </div>
+
+        <div class="info-row">
+            <span>Total cells</span>
+            <strong>25</strong>
+        </div>
+
+        <div class="info-row">
+            <span>Mines</span>
+            <strong id="mineCount" class="red">2</strong>
+        </div>
+
+        <div class="info-row">
+            <span>Revealed gems</span>
+            <strong id="revealedCount" class="green">0</strong>
+        </div>
+
+        <div class="info-row">
+            <span>Remaining gems</span>
+            <strong id="gemCount" class="green">23</strong>
+        </div>
+
+        <div class="info-row">
+            <span>Unknown cells</span>
+            <strong id="unknownCount">25</strong>
+        </div>
+
+        <div class="info-row">
+            <span>Next-cell safety</span>
+            <strong id="nextSafety" class="cyan">92%</strong>
+        </div>
+
+        <div class="info-row">
+            <span>Selections</span>
+            <strong id="candidateCount">1</strong>
+        </div>
+
+        <div class="info-row">
+            <span>Target probability</span>
+            <strong id="targetValue">90%</strong>
+        </div>
+
+        <div class="info-row">
+            <span>Target satisfied</span>
+            <strong id="targetSatisfied">Yes</strong>
+        </div>
+
+        <div class="divider"></div>
+
+        <div class="info-row">
+            <span>Break-even multiplier</span>
+            <strong id="breakEvenMultiplier" class="cyan">--</strong>
+        </div>
+
+        <div class="info-row">
+            <span>Expected value</span>
+            <strong id="expectedValue">--</strong>
+        </div>
+
+        <div class="info-row">
+            <span>House edge</span>
+            <strong id="houseEdge">--</strong>
+        </div>
+
+        <div class="info-row">
+            <span>Kelly fraction</span>
+            <strong id="kellyFraction">--</strong>
+        </div>
+
+        <div class="info-row">
+            <span>Mean rounds per loss</span>
+            <strong id="expectedStreak" class="muted">--</strong>
+        </div>
+
+        <div class="notice">
+            The safe probability assumes uniform mine
+            placement. Opening safe cells changes the
+            remaining probability.
+        </div>
+
+    </aside>
+
+</div>
+
+<!-- PERFORMANCE STATISTICS -->
+
+<section class="top-stats section">
+
+    <div class="metric">
+        <div class="metric-label">Recorded rounds</div>
+        <div class="metric-number cyan" id="totalRounds">
+            0
+        </div>
+        <div class="metric-description">
+            Completed outcomes
+        </div>
+    </div>
+
+    <div class="metric">
+        <div class="metric-label">Successful</div>
+        <div class="metric-number green" id="totalWins">
+            0
+        </div>
+        <div class="metric-description">
+            All candidate cells safe
+        </div>
+    </div>
+
+    <div class="metric">
+        <div class="metric-label">Unsuccessful</div>
+        <div class="metric-number red" id="totalLosses">
+            0
+        </div>
+        <div class="metric-description">
+            At least one mine encountered
+        </div>
+    </div>
+
+    <div class="metric">
+        <div class="metric-label">Expected accuracy</div>
+        <div class="metric-number orange" id="expectedAccuracy">
+            --
+        </div>
+        <div class="metric-description">
+            Mathematical random baseline
+        </div>
+    </div>
+
+    <div class="metric">
+        <div class="metric-label">Session net</div>
+        <div class="metric-number green" id="sessionNet">
+            $0.00
+        </div>
+        <div class="metric-description">
+            Cumulative profit
+        </div>
+    </div>
+
+    <div class="metric">
+        <div class="metric-label">Potential win</div>
+        <div class="metric-number cyan" id="potentialWin">
+            --
+        </div>
+        <div class="metric-description">
+            Net profit if the round is safe
+        </div>
+    </div>
+
+    <div class="metric">
+        <div class="metric-label">Total wagered</div>
+        <div class="metric-number muted" id="totalWagered">
+            $0.00
+        </div>
+        <div class="metric-description">
+            Recorded stakes
+        </div>
+    </div>
+
+    <div class="metric">
+        <div class="metric-label">ROI</div>
+        <div class="metric-number orange" id="returnOnStake">
+            --
+        </div>
+        <div class="metric-description">
+            Net / wagered
+        </div>
+    </div>
+
+</section>
+
+<!-- CHART AND REPORT -->
+
+<section class="analytics section">
+
+    <div class="panel">
+
+        <h2 class="title">Performance History</h2>
+
+        <div class="chart-wrapper">
+            <canvas id="chart"></canvas>
+        </div>
+
+        <div class="chart-legend">
+
+            <div class="legend-item">
+                <div class="dot"
+                     style="background:#22d3ee"></div>
+                Actual cumulative accuracy
+            </div>
+
+            <div class="legend-item">
+                <div class="dot"
+                     style="background:#fbbf24"></div>
+                Expected cumulative accuracy
+            </div>
+
+        </div>
+
+        <div class="notice" id="performanceMessage">
+            Record outcomes to begin performance evaluation.
+        </div>
+
+    </div>
+
+    <div class="panel">
+
+        <h2 class="title">Reliability Report</h2>
+
+        <div class="info-row">
+            <span>Actual accuracy</span>
+            <strong id="reportActual">--</strong>
+        </div>
+
+        <div class="info-row">
+            <span>Expected accuracy</span>
+            <strong id="reportExpected">--</strong>
+        </div>
+
+        <div class="info-row">
+            <span>Difference</span>
+            <strong id="reportDifference">--</strong>
+        </div>
+
+        <div class="info-row">
+            <span>Brier score</span>
+            <strong id="brierScore">--</strong>
+        </div>
+
+        <div class="info-row">
+            <span>Standardized deviation</span>
+            <strong id="zScore">--</strong>
+        </div>
+
+        <div class="info-row">
+            <span>Binomial p-value</span>
+            <strong id="binomialPValue">--</strong>
+        </div>
+
+        <div class="info-row">
+            <span>Untested cancellations</span>
+            <strong id="voidCount">0</strong>
+        </div>
+
+        <div class="divider"></div>
+
+        <div class="small">
+            <strong class="cyan">
+                Matching configuration only
+            </strong>
+        </div>
+
+        <div class="info-row">
+            <span>Matching rounds</span>
+            <strong id="matchingRounds">0</strong>
+        </div>
+
+        <div class="info-row">
+            <span>Matching accuracy</span>
+            <strong id="matchingAccuracy">--</strong>
+        </div>
+
+        <div class="info-row">
+            <span>95% Wilson interval</span>
+            <strong id="confidenceInterval">--</strong>
+        </div>
+
+        <div class="notice" id="reliabilityMessage">
+            Insufficient data for reliability analysis.
+        </div>
+
+        <div class="divider"></div>
+
+        <div class="small">
+            <strong class="cyan">Calibration</strong>
+        </div>
+
+        <div class="table-wrap">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Predicted</th>
+                        <th>Average</th>
+                        <th>Observed</th>
+                        <th>Rounds</th>
+                    </tr>
+                </thead>
+                <tbody id="calibrationTable"></tbody>
+            </table>
+        </div>
+
+        <div class="divider"></div>
+
+        <div class="small">
+            <strong class="cyan">Mine placement audit</strong>
+        </div>
+
+        <div class="info-row">
+            <span>Mines logged</span>
+            <strong id="mineCellCount">0</strong>
+        </div>
+
+        <div class="info-row">
+            <span>Highest posterior risk</span>
+            <strong id="mineCellTop">--</strong>
+        </div>
+
+        <div class="info-row">
+            <span>Uniformity p-value</span>
+            <strong id="mineCellPValue">--</strong>
+        </div>
+
+        <div class="info-row">
+            <span>Learned model</span>
+            <strong id="learnerState" class="muted">
+                Uniform (gated)
+            </strong>
+        </div>
+
+        <div class="notice" id="mineAuditMessage">
+            Log every mine the site reveals after a loss to
+            test placement uniformity and feed the learner.
+        </div>
+
+    </div>
+
+</section>
+
+<!-- EXACT PROBABILITY TABLE -->
+
+<section class="panel section">
+
+    <h2 class="title">Exact Probability Matrix</h2>
+
+    <div class="small">
+        Conditional probabilities for the current configuration,
+        excluding already-revealed safe cells.
+    </div>
+
+    <br>
+
+    <div class="table-wrap">
+
+        <table>
+
+            <thead>
+                <tr>
+                    <th>Selections</th>
+                    <th>All Safe</th>
+                    <th>Mine Risk</th>
+                    <th>Target</th>
+                    <th>Break-even ×</th>
+                    <th>Expected Successes / 1,000</th>
+                </tr>
+            </thead>
+
+            <tbody id="probabilityTable"></tbody>
+
+        </table>
+
+    </div>
+
+</section>
+
+<!-- BREAK-EVEN MATRIX -->
+
+<section class="panel section">
+
+    <h2 class="title">Break-even Matrix</h2>
+
+    <div class="small">
+        Minimum multiplier for a fresh board (no revealed gems)
+        at every mines and picks combination. If the payout
+        offered for a round shape is above its cell, that round
+        has positive expected value; below it, the difference is
+        the house edge. Revealed gems only improve these values.
+    </div>
+
+    <br>
+
+    <div class="table-wrap">
+
+        <table>
+
+            <thead>
+                <tr id="matrixHead"></tr>
+            </thead>
+
+            <tbody id="matrixBody"></tbody>
+
+        </table>
+
+    </div>
+
+</section>
+
+<!-- HISTORY -->
+
+<section class="panel section">
+
+    <h2 class="title">Historical Database</h2>
+
+    <div class="toolbar">
+
+        <button id="exportJson" class="secondary">
+            Export JSON
+        </button>
+
+        <button id="exportCsv" class="secondary">
+            Export CSV
+        </button>
+
+        <button id="importBtn" class="secondary">
+            Import JSON
+        </button>
+
+        <button id="clearHistory" class="danger">
+            Clear History
+        </button>
+
+        <input
+            id="fileInput"
+            type="file"
+            accept=".json,application/json"
+            hidden
+        >
+
+    </div>
+
+    <div class="table-wrap">
+
+        <table>
+
+            <thead>
+                <tr>
+                    <th>Round</th>
+                    <th>Mines</th>
+                    <th>Revealed</th>
+                    <th>Candidates</th>
+                    <th>Probability</th>
+                    <th>Result</th>
+                    <th>Profit</th>
+                    <th>Date</th>
+                </tr>
+            </thead>
+
+            <tbody id="historyTable"></tbody>
+
+        </table>
+
+    </div>
+
+    <p class="small">
+        Showing the latest 100 recorded outcomes.
+        Export files include the complete history.
+    </p>
+
+</section>
+
+<footer>
+    MineLab V2.0 • Statistical analysis and simulation<br>
+    No external connection • No hidden-board access<br>
+    Probability estimates are not guarantees of future outcomes.
+</footer>
+
+</div>
+
+<div id="toast"></div>
+
+<script>
+"use strict";
+
+/* =====================================================
+   MINELAB V2
+   CORE CONSTANTS
+===================================================== */
+
+const TOTAL_CELLS = 25;
+
+const STORAGE_KEY = "minelab_v2_database";
+
+const OLD_STORAGE_KEY = "minelab_history";
+
+const $ = id => document.getElementById(id);
+
+let revealed = new Set();
+
+let candidates = [];
+
+let pending = null;
+
+let records = [];
+
+let cancelled = 0;
+
+let simulationVersion = 0;
+
+let toastTimer = null;
+
+
+/* =====================================================
+   GENERAL UTILITIES
+===================================================== */
+
+function percent(value, precision = 2) {
+
+    if (!Number.isFinite(value)) {
+        return "--";
+    }
+
+    return (value * 100).toFixed(precision) + "%";
+}
+
+function clamp(value, minimum, maximum) {
+
+    return Math.max(
+        minimum,
+        Math.min(maximum, value)
+    );
+}
+
+function toast(message) {
+
+    clearTimeout(toastTimer);
+
+    $("toast").textContent = message;
+
+    $("toast").style.display = "block";
+
+    toastTimer = setTimeout(() => {
+
+        $("toast").style.display = "none";
+
+    }, 3500);
+}
+
+function getMines() {
+    return Number($("mines").value);
+}
+
+function getPicks() {
+    return Number($("picks").value);
+}
+
+function getTarget() {
+
+    const value = Number($("target").value);
+
+    return clamp(value, 0, 100) / 100;
+}
+
+function getMultiplier() {
+
+    const value = Number($("multiplier").value);
+
+    return Number.isFinite(value) && value >= 1
+        ? value
+        : 1;
+}
+
+function getStake() {
+
+    const value = Number($("stake").value);
+
+    return Number.isFinite(value) && value >= 0
+        ? value
+        : 0;
+}
+
+function currentConfiguration() {
+
+    return {
+
+        mines: getMines(),
+
+        picks: getPicks(),
+
+        revealed: revealed.size,
+
+        remaining: TOTAL_CELLS - revealed.size
+    };
+}
+
+
+/* =====================================================
+   ENGINE 1
+   EXACT CONDITIONAL PROBABILITY
+===================================================== */
+
+function safeProbability(
+    total,
+    mines,
+    openedGems,
+    selections
+) {
+
+    const remaining = total - openedGems;
+
+    const remainingGems = remaining - mines;
+
+    if (
+        !Number.isInteger(total) ||
+        !Number.isInteger(mines) ||
+        !Number.isInteger(openedGems) ||
+        !Number.isInteger(selections) ||
+        total <= 0 ||
+        mines < 0 ||
+        openedGems < 0 ||
+        selections < 0 ||
+        mines > remaining ||
+        selections > remainingGems
+    ) {
+        return 0;
+    }
+
+    let probability = 1;
+
+    for (let i = 0; i < selections; i++) {
+
+        probability *=
+            (remainingGems - i) /
+            (remaining - i);
+    }
+
+    return probability;
+}
+
+function currentProbability() {
+
+    const config = currentConfiguration();
+
+    return safeProbability(
+        TOTAL_CELLS,
+        config.mines,
+        config.revealed,
+        config.picks
+    );
+}
+
+function suggestMultiplier() {
+
+    const probability = currentProbability();
+
+    if (probability > 0 && probability < 1) {
+
+        $("multiplier").value =
+            (0.96 / probability).toFixed(2);
+    }
+}
+
+
+/* =====================================================
+   ENGINE 2
+   SECURE UNIFORM RANDOM INTEGER
+===================================================== */
+
+function randomInteger(maximum) {
+
+    if (!Number.isInteger(maximum) || maximum < 1) {
+        throw new Error("Invalid random range.");
+    }
+
+    if (window.crypto?.getRandomValues) {
+
+        const array = new Uint32Array(1);
+
+        const limit =
+            Math.floor(4294967296 / maximum) *
+            maximum;
+
+        do {
+
+            window.crypto.getRandomValues(array);
+
+        } while (array[0] >= limit);
+
+        return array[0] % maximum;
+    }
+
+    return Math.floor(Math.random() * maximum);
+}
+
+function createRandomGenerator() {
+
+    const seed = new Uint32Array(1);
+
+    if (window.crypto?.getRandomValues) {
+
+        window.crypto.getRandomValues(seed);
+
+    } else {
+
+        seed[0] = Date.now() >>> 0;
+    }
+
+    let state = seed[0];
+
+    // Mulberry32: fast, well-distributed PRNG.
+
+    return function random() {
+
+        state = (state + 0x6d2b79f5) >>> 0;
+
+        let value = state;
+
+        value = Math.imul(
+            value ^ (value >>> 15),
+            value | 1
+        );
+
+        value ^=
+            value +
+            Math.imul(
+                value ^ (value >>> 7),
+                value | 61
+            );
+
+        return (
+            (value ^ (value >>> 14)) >>> 0
+        ) / 4294967296;
+    };
+}
+
+
+/* =====================================================
+   ENGINE 3
+   RANDOM SAMPLING WITHOUT REPLACEMENT
+===================================================== */
+
+function sampleCandidates(count) {
+
+    const available = [];
+
+    for (let i = 1; i <= TOTAL_CELLS; i++) {
+
+        if (!revealed.has(i)) {
+            available.push(i);
+        }
+    }
+
+    if (count > available.length) {
+        return [];
+    }
+
+    // Fisher-Yates shuffle.
+
+    for (let i = 0; i < available.length - 1; i++) {
+
+        const randomIndex =
+            i + randomInteger(available.length - i);
+
+        [
+            available[i],
+            available[randomIndex]
+        ] = [
+            available[randomIndex],
+            available[i]
+        ];
+    }
+
+    const audit = mineAudit(records);
+
+    // The learner only overrides uniform selection when
+    // the uniformity evidence is strong (p < 0.001).
+
+    if (audit.pValue !== null && audit.pValue < 0.001) {
+
+        const risk = new Map(
+            audit.posterior.map(entry => [
+                entry.cell,
+                entry.mean
+            ])
+        );
+
+        available.sort(
+            (a, b) => risk.get(a) - risk.get(b)
+        );
+    }
+
+    return available
+        .slice(0, count)
+        .sort((a, b) => a - b);
+}
+
+
+/* =====================================================
+   ENGINE 4
+   MONTE CARLO SIMULATION
+===================================================== */
+
+function simulateRound(
+    remainingCells,
+    mines,
+    selections,
+    random
+) {
+
+    if (selections > remainingCells - mines) {
+
+        return false;
+    }
+
+    for (let i = 0; i < selections; i++) {
+
+        const risk =
+            mines / (remainingCells - i);
+
+        if (random() < risk) {
+
+            return false;
+        }
+    }
+
+    return true;
+}
+
+function cancelSimulation() {
+
+    simulationVersion++;
+
+    $("simulateBtn").disabled = false;
+
+    $("simulateBtn").textContent =
+        "Run Monte Carlo";
+
+    $("simulationResult").textContent = "--";
+
+    $("simulationDescription").textContent =
+        "Configuration changed";
+}
+
+function runSimulation() {
+
+    const config = currentConfiguration();
+
+    const iterations =
+        Number($("iterations").value);
+
+    const exact = safeProbability(
+        TOTAL_CELLS,
+        config.mines,
+        config.revealed,
+        config.picks
+    );
+
+    const random = createRandomGenerator();
+
+    const version = ++simulationVersion;
+
+    let completed = 0;
+
+    let wins = 0;
+
+    $("simulateBtn").disabled = true;
+
+    $("simulationResult").textContent = "...";
+
+    $("simulationDescription").textContent =
+        "Running independent trials";
+
+    function runBatch() {
+
+        if (version !== simulationVersion) {
+            return;
+        }
+
+        const end = Math.min(
+            completed + 10000,
+            iterations
+        );
+
+        for (; completed < end; completed++) {
+
+            if (
+                simulateRound(
+                    config.remaining,
+                    config.mines,
+                    config.picks,
+                    random
+                )
+            ) {
+                wins++;
+            }
+        }
+
+        const progress =
+            completed / iterations;
+
+        $("simulateBtn").textContent =
+            "Simulating " +
+            Math.round(progress * 100) +
+            "%";
+
+        $("simulationResult").textContent =
+            percent(wins / completed);
+
+        if (completed < iterations) {
+
+            setTimeout(runBatch, 0);
+
+        } else {
+
+            $("simulateBtn").disabled = false;
+
+            $("simulateBtn").textContent =
+                "Run Monte Carlo";
+
+            $("simulationDescription").textContent =
+                iterations.toLocaleString() +
+                " rounds • exact " +
+                percent(exact);
+        }
+    }
+
+    runBatch();
+}
+
+
+/* =====================================================
+   ENGINE 5
+   WILSON CONFIDENCE INTERVAL
+===================================================== */
+
+function wilsonInterval(
+    successes,
+    total,
+    z = 1.95996398454
+) {
+
+    if (total === 0) {
+        return null;
+    }
+
+    const p = successes / total;
+
+    const zSquared = z * z;
+
+    const denominator =
+        1 + zSquared / total;
+
+    const center = (
+        p + zSquared / (2 * total)
+    ) / denominator;
+
+    const margin = (
+        z / denominator
+    ) * Math.sqrt(
+
+        p * (1 - p) / total +
+
+        zSquared / (4 * total * total)
+    );
+
+    return {
+
+        lower: clamp(center - margin, 0, 1),
+
+        upper: clamp(center + margin, 0, 1)
+    };
+}
+
+
+/* =====================================================
+   ENGINE 6
+   BRIER SCORE
+===================================================== */
+
+function calculateBrierScore(history) {
+
+    if (!history.length) {
+        return null;
+    }
+
+    let total = 0;
+
+    for (const record of history) {
+
+        const actual = record.win ? 1 : 0;
+
+        total += Math.pow(
+            record.probability - actual,
+            2
+        );
+    }
+
+    return total / history.length;
+}
+
+
+/* =====================================================
+   ENGINE 7
+   STATISTICAL PERFORMANCE EVALUATION
+===================================================== */
+
+function calculateStatistics(history) {
+
+    let successes = 0;
+
+    let expectedSuccesses = 0;
+
+    let variance = 0;
+
+    for (const record of history) {
+
+        if (record.win) {
+            successes++;
+        }
+
+        const p = record.probability;
+
+        expectedSuccesses += p;
+
+        variance += p * (1 - p);
+    }
+
+    const count = history.length;
+
+    const actual =
+        count ? successes / count : null;
+
+    const expected =
+        count ? expectedSuccesses / count : null;
+
+    const deviation =
+        variance > 0
+            ? (successes - expectedSuccesses) /
+              Math.sqrt(variance)
+            : null;
+
+    return {
+
+        count,
+
+        successes,
+
+        failures: count - successes,
+
+        actual,
+
+        expected,
+
+        difference:
+            count ? actual - expected : null,
+
+        deviation,
+
+        brier: calculateBrierScore(history)
+    };
+}
+
+
+/* =====================================================
+   ENGINE 8
+   DATABASE VALIDATION AND STORAGE
+===================================================== */
+
+function validCells(cells) {
+
+    return (
+        Array.isArray(cells) &&
+
+        cells.length > 0 &&
+
+        cells.length <= TOTAL_CELLS &&
+
+        cells.every(cell =>
+            Number.isInteger(cell) &&
+            cell >= 1 &&
+            cell <= TOTAL_CELLS
+        ) &&
+
+        new Set(cells).size === cells.length
+    );
+}
+
+function validMineCells(cells) {
+
+    return (
+        Array.isArray(cells) &&
+
+        cells.length <= TOTAL_CELLS &&
+
+        cells.every(cell =>
+            Number.isInteger(cell) &&
+            cell >= 1 &&
+            cell <= TOTAL_CELLS
+        ) &&
+
+        new Set(cells).size === cells.length
+    );
+}
+
+function normalizeRecord(record) {
+
+    if (
+        !record ||
+        typeof record !== "object" ||
+        !Number.isInteger(record.mines) ||
+        record.mines < 1 ||
+        record.mines >= TOTAL_CELLS ||
+        !validCells(record.cells) ||
+        typeof record.win !== "boolean"
+    ) {
+        return null;
+    }
+
+    const opened =
+        record.revealed ?? 0;
+
+    if (
+        !Number.isInteger(opened) ||
+        opened < 0 ||
+        opened + record.mines +
+        record.cells.length > TOTAL_CELLS
+    ) {
+        return null;
+    }
+
+    const probability = safeProbability(
+        TOTAL_CELLS,
+        record.mines,
+        opened,
+        record.cells.length
+    );
+
+    const timestamp =
+        Number.isFinite(record.timestamp) &&
+        record.timestamp >= 0 &&
+        record.timestamp <= 8640000000000000
+            ? record.timestamp
+            : 0;
+
+    const revealedCells =
+        opened === 0
+            ? []
+            : Array.isArray(record.revealedCells) &&
+              record.revealedCells.length === opened &&
+              validCells(record.revealedCells)
+                ? [...record.revealedCells]
+                : null;
+
+    const rawMines =
+        Array.isArray(record.mineCells)
+            ? record.mineCells
+            : Number.isInteger(record.mineCell)
+                ? [record.mineCell]
+                : [];
+
+    const mineCells =
+        !record.win && validMineCells(rawMines)
+            ? rawMines.filter(cell =>
+                !revealedCells ||
+                !revealedCells.includes(cell)
+              )
+            : [];
+
+    return {
+
+        mines: record.mines,
+
+        revealed: opened,
+
+        revealedCells,
+
+        cells: [...record.cells],
+
+        probability,
+
+        win: record.win,
+
+        mineCells,
+
+        stake:
+            Number.isFinite(record.stake) &&
+            record.stake >= 0
+                ? record.stake
+                : 0,
+
+        multiplier:
+            Number.isFinite(record.multiplier) &&
+            record.multiplier >= 1
+                ? record.multiplier
+                : null,
+
+        timestamp
+    };
+}
+
+function saveDatabase() {
+
+    const database = {
+
+        version: 2,
+
+        records,
+
+        cancelled,
+
+        pending,
+
+        settings: {
+
+            mines: getMines(),
+
+            picks: getPicks(),
+
+            target: getTarget() * 100,
+
+            multiplier: getMultiplier(),
+
+            stake: getStake(),
+
+            revealed: [...revealed]
+        }
+    };
+
+    try {
+
+        localStorage.setItem(
+            STORAGE_KEY,
+            JSON.stringify(database)
+        );
+
+    } catch (error) {
+
+        toast(
+            "Could not save locally. Export your data."
+        );
+    }
+}
+
+function loadDatabase() {
+
+    try {
+
+        const current =
+            localStorage.getItem(STORAGE_KEY);
+
+        if (current) {
+
+            const database = JSON.parse(current);
+
+            if (Array.isArray(database.records)) {
+
+                records = database.records
+                    .map(normalizeRecord)
+                    .filter(Boolean);
+            }
+
+            cancelled =
+                Number.isSafeInteger(database.cancelled) &&
+                database.cancelled >= 0
+                    ? database.cancelled
+                    : 0;
+
+            const settings = database.settings;
+
+            if (
+                settings &&
+                Number.isInteger(settings.mines) &&
+                settings.mines >= 1 &&
+                settings.mines <= 24
+            ) {
+
+                $("mines").value = settings.mines;
+
+                if (
+                    Array.isArray(settings.revealed) &&
+                    settings.revealed.every(cell =>
+                        Number.isInteger(cell) &&
+                        cell >= 1 &&
+                        cell <= 25
+                    )
+                ) {
+
+                    const restored =
+                        new Set(settings.revealed);
+
+                    if (
+                        restored.size <
+                        TOTAL_CELLS - settings.mines
+                    ) {
+                        revealed = restored;
+                    }
+                }
+
+                if (Number.isFinite(settings.target)) {
+
+                    $("target").value =
+                        clamp(settings.target, 0, 100);
+                }
+
+                if (Number.isFinite(settings.multiplier)) {
+
+                    $("multiplier").value =
+                        clamp(settings.multiplier, 1, 1000000);
+                }
+
+                if (Number.isFinite(settings.stake)) {
+
+                    $("stake").value =
+                        Math.max(settings.stake, 0);
+                }
+
+                initializePicks(settings.picks);
+            }
+
+            const savedPending = database.pending;
+
+            if (
+                savedPending &&
+                validCells(savedPending.cells) &&
+                savedPending.mines === getMines() &&
+                savedPending.revealed === revealed.size &&
+                savedPending.cells.length === getPicks() &&
+                savedPending.cells.every(
+                    cell => !revealed.has(cell)
+                )
+            ) {
+
+                pending = {
+
+                    mines: getMines(),
+
+                    revealed: revealed.size,
+
+                    revealedCells: [...revealed],
+
+                    cells: [...savedPending.cells],
+
+                    mineCells: validMineCells(
+                        savedPending.mineCells
+                    )
+                        ? [...savedPending.mineCells]
+                        : [],
+
+                    stake: Number.isFinite(savedPending.stake)
+                        ? savedPending.stake
+                        : getStake(),
+
+                    multiplier:
+                        Number.isFinite(savedPending.multiplier)
+                            ? savedPending.multiplier
+                            : getMultiplier(),
+
+                    probability: currentProbability()
+                };
+
+                candidates = [...pending.cells];
+            }
+
+            return;
+        }
+
+        // Automatic compatibility with V1.
+
+        const previous =
+            localStorage.getItem(OLD_STORAGE_KEY);
+
+        if (previous) {
+
+            const previousRecords =
+                JSON.parse(previous);
+
+            if (Array.isArray(previousRecords)) {
+
+                records = previousRecords
+                    .map(normalizeRecord)
+                    .filter(Boolean);
+
+                saveDatabase();
+
+                toast(
+                    "Previous MineLab history imported."
+                );
+            }
+        }
+
+    } catch (error) {
+
+        toast("Could not restore local database.");
+    }
+}
+
+
+/* =====================================================
+   ENGINE 9
+   ECONOMIC VALUE
+===================================================== */
+
+function multiplierText(value) {
+
+    return Number.isFinite(value)
+        ? value.toFixed(3) + "×"
+        : "--";
+}
+
+function compactMultiplier(value) {
+
+    if (!Number.isFinite(value)) {
+        return "--";
+    }
+
+    if (value >= 1e9) {
+        return (value / 1e9).toFixed(1) + "B";
+    }
+
+    if (value >= 1e6) {
+        return (value / 1e6).toFixed(1) + "M";
+    }
+
+    if (value >= 1e3) {
+        return (value / 1e3).toFixed(1) + "K";
+    }
+
+    if (value >= 100) {
+        return value.toFixed(1);
+    }
+
+    if (value >= 10) {
+        return value.toFixed(2);
+    }
+
+    return value.toFixed(3);
+}
+
+function economicAnalysis(
+    probability,
+    multiplier
+) {
+
+    const breakEven =
+        probability > 0
+            ? 1 / probability
+            : Infinity;
+
+    const expectedValue =
+        probability * multiplier - 1;
+
+    const houseEdge = -expectedValue;
+
+    const kelly =
+        multiplier > 1
+            ? expectedValue / (multiplier - 1)
+            : 0;
+
+    return {
+        breakEven,
+        expectedValue,
+        houseEdge,
+        kelly
+    };
+}
+
+function formatMoney(value) {
+
+    if (!Number.isFinite(value)) {
+        return "--";
+    }
+
+    return (
+        (value < 0 ? "-" : "") +
+        "$" +
+        Math.abs(value).toFixed(2)
+    );
+}
+
+function recordProfit(record) {
+
+    const stake =
+        Number.isFinite(record.stake) ? record.stake : 0;
+
+    if (stake <= 0) {
+        return null;
+    }
+
+    if (!record.win) {
+        return -stake;
+    }
+
+    const multiplier =
+        Number.isFinite(record.multiplier)
+            ? record.multiplier
+            : 1;
+
+    return stake * (multiplier - 1);
+}
+
+function sessionTotals() {
+
+    let wagered = 0;
+
+    let returned = 0;
+
+    let settled = 0;
+
+    for (const record of records) {
+
+        const profit = recordProfit(record);
+
+        if (profit === null) {
+            continue;
+        }
+
+        settled++;
+
+        wagered += record.stake;
+
+        returned += record.win
+            ? record.stake * record.multiplier
+            : 0;
+    }
+
+    return {
+
+        wagered,
+
+        returned,
+
+        net: returned - wagered,
+
+        settled,
+
+        roi: wagered > 0
+            ? (returned - wagered) / wagered
+            : null
+    };
+}
+
+
+/* =====================================================
+   ENGINE 10
+   SPECIAL FUNCTIONS
+===================================================== */
+
+function logGamma(value) {
+
+    const coefficients = [
+        76.18009172947146,
+        -86.50532032941677,
+        24.01409824083091,
+        -1.231739572450155,
+        0.1208650973866179e-2,
+        -0.5395239384953e-5
+    ];
+
+    let y = value;
+
+    let sum = 1.000000000190015;
+
+    for (const coefficient of coefficients) {
+
+        y += 1;
+
+        sum += coefficient / y;
+    }
+
+    const t = value + 5.5;
+
+    return (
+        -t +
+        (value + 0.5) * Math.log(t) +
+        Math.log(2.5066282746310005 * sum / value)
+    );
+}
+
+function gammaContinuedFraction(a, x) {
+
+    const tiny = 1e-300;
+
+    let b = x + 1 - a;
+
+    let c = 1 / tiny;
+
+    let d = 1 / b;
+
+    let h = d;
+
+    for (let i = 1; i <= 300; i++) {
+
+        const an = -i * (i - a);
+
+        b += 2;
+
+        d = an * d + b;
+
+        if (Math.abs(d) < tiny) {
+            d = tiny;
+        }
+
+        c = b + an / c;
+
+        if (Math.abs(c) < tiny) {
+            c = tiny;
+        }
+
+        d = 1 / d;
+
+        const delta = d * c;
+
+        h *= delta;
+
+        if (Math.abs(delta - 1) < 1e-12) {
+            break;
+        }
+    }
+
+    return h;
+}
+
+function regularizedGammaQ(a, x) {
+
+    if (x <= 0) {
+        return 1;
+    }
+
+    const prefix = Math.exp(
+        -x + a * Math.log(x) - logGamma(a)
+    );
+
+    if (x < a + 1) {
+
+        let sum = 1 / a;
+
+        let term = sum;
+
+        let denominator = a;
+
+        for (let n = 1; n <= 300; n++) {
+
+            denominator += 1;
+
+            term *= x / denominator;
+
+            sum += term;
+
+            if (
+                Math.abs(term) <
+                Math.abs(sum) * 1e-12
+            ) {
+                break;
+            }
+        }
+
+        return 1 - sum * prefix;
+    }
+
+    return prefix * gammaContinuedFraction(a, x);
+}
+
+function betaContinuedFraction(x, a, b) {
+
+    const tiny = 1e-300;
+
+    const qab = a + b;
+
+    const qap = a + 1;
+
+    const qam = a - 1;
+
+    let c = 1;
+
+    let d = 1 - qab * x / qap;
+
+    if (Math.abs(d) < tiny) {
+        d = tiny;
+    }
+
+    d = 1 / d;
+
+    let h = d;
+
+    for (let m = 1; m <= 300; m++) {
+
+        const m2 = 2 * m;
+
+        let coefficient =
+            m * (b - m) * x /
+            ((qam + m2) * (a + m2));
+
+        d = 1 + coefficient * d;
+
+        if (Math.abs(d) < tiny) {
+            d = tiny;
+        }
+
+        c = 1 + coefficient / c;
+
+        if (Math.abs(c) < tiny) {
+            c = tiny;
+        }
+
+        d = 1 / d;
+
+        h *= d * c;
+
+        coefficient =
+            -(a + m) * (qab + m) * x /
+            ((a + m2) * (qap + m2));
+
+        d = 1 + coefficient * d;
+
+        if (Math.abs(d) < tiny) {
+            d = tiny;
+        }
+
+        c = 1 + coefficient / c;
+
+        if (Math.abs(c) < tiny) {
+            c = tiny;
+        }
+
+        d = 1 / d;
+
+        const delta = d * c;
+
+        h *= delta;
+
+        if (Math.abs(delta - 1) < 1e-12) {
+            break;
+        }
+    }
+
+    return h;
+}
+
+function regularizedBeta(x, a, b) {
+
+    if (x <= 0) {
+        return 0;
+    }
+
+    if (x >= 1) {
+        return 1;
+    }
+
+    const prefix = Math.exp(
+        logGamma(a + b) -
+        logGamma(a) -
+        logGamma(b) +
+        a * Math.log(x) +
+        b * Math.log(1 - x)
+    );
+
+    if (x < (a + 1) / (a + b + 2)) {
+
+        return (
+            prefix *
+            betaContinuedFraction(x, a, b) / a
+        );
+    }
+
+    return (
+        1 -
+        prefix *
+        betaContinuedFraction(1 - x, b, a) / b
+    );
+}
+
+
+/* =====================================================
+   ENGINE 11
+   SIGNIFICANCE, CALIBRATION AND PLACEMENT AUDIT
+===================================================== */
+
+function binomialUpperTail(
+    successes,
+    trials,
+    probability
+) {
+
+    if (!trials) {
+        return null;
+    }
+
+    if (successes <= 0) {
+        return 1;
+    }
+
+    if (successes > trials) {
+        return 0;
+    }
+
+    if (probability <= 0) {
+        return 0;
+    }
+
+    if (probability >= 1) {
+        return 1;
+    }
+
+    return regularizedBeta(
+        probability,
+        successes,
+        trials - successes + 1
+    );
+}
+
+function chiSquarePValue(statistic, degrees) {
+
+    if (
+        !Number.isFinite(statistic) ||
+        degrees <= 0
+    ) {
+        return null;
+    }
+
+    return regularizedGammaQ(
+        degrees / 2,
+        statistic / 2
+    );
+}
+
+function calibrationBuckets(history, size = 5) {
+
+    const buckets = Array.from(
+        { length: size },
+        () => ({
+            count: 0,
+            predicted: 0,
+            successes: 0
+        })
+    );
+
+    for (const record of history) {
+
+        const index = Math.min(
+            size - 1,
+            Math.floor(record.probability * size)
+        );
+
+        const bucket = buckets[index];
+
+        bucket.count++;
+
+        bucket.predicted += record.probability;
+
+        bucket.successes += record.win ? 1 : 0;
+    }
+
+    return buckets.map((bucket, index) => ({
+
+        lower: index / size,
+
+        upper: (index + 1) / size,
+
+        count: bucket.count,
+
+        predicted:
+            bucket.count
+                ? bucket.predicted / bucket.count
+                : null,
+
+        observed:
+            bucket.count
+                ? bucket.successes / bucket.count
+                : null
+    }));
+}
+
+function mineAudit(history) {
+
+    const hits =
+        new Array(TOTAL_CELLS).fill(0);
+
+    const trials =
+        new Array(TOTAL_CELLS).fill(0);
+
+    const observed =
+        new Array(TOTAL_CELLS).fill(0);
+
+    const expected =
+        new Array(TOTAL_CELLS).fill(0);
+
+    let logged = 0;
+
+    let testRounds = 0;
+
+    let variance = 0;
+
+    for (const record of history) {
+
+        const mines =
+            Array.isArray(record.mineCells)
+                ? record.mineCells
+                : [];
+
+        if (!mines.length) {
+            continue;
+        }
+
+        logged += mines.length;
+
+        let inPlay = null;
+
+        if (record.revealed === 0) {
+
+            inPlay = Array.from(
+                { length: TOTAL_CELLS },
+                (_, index) => index + 1
+            );
+
+        } else if (Array.isArray(record.revealedCells)) {
+
+            const opened =
+                new Set(record.revealedCells);
+
+            inPlay = [];
+
+            for (
+                let cell = 1;
+                cell <= TOTAL_CELLS;
+                cell++
+            ) {
+
+                if (!opened.has(cell)) {
+                    inPlay.push(cell);
+                }
+            }
+        }
+
+        // Learner: Beta(1, 1) posterior per cell,
+        // exposed only on cells that were still unopened.
+
+        if (inPlay) {
+
+            for (const cell of inPlay) {
+                trials[cell - 1]++;
+            }
+
+            for (const cell of mines) {
+
+                if (inPlay.includes(cell)) {
+                    hits[cell - 1]++;
+                }
+            }
+        }
+
+        // Uniformity test: only rounds with a complete mine
+        // list and no cells opened first, where the mine set
+        // is exactly a uniform m-subset of all 25 cells.
+        // Under the null the count vector has a compound
+        // symmetric covariance, so the Pearson statistic
+        // has an exact chi-square limit after correction.
+
+        if (
+            record.revealed === 0 &&
+            inPlay &&
+            record.mines >= 1 &&
+            mines.length === record.mines
+        ) {
+
+            const share = record.mines / TOTAL_CELLS;
+
+            testRounds++;
+
+            variance += share * (1 - share);
+
+            for (let i = 0; i < TOTAL_CELLS; i++) {
+                expected[i] += share;
+            }
+
+            for (const cell of mines) {
+                observed[cell - 1]++;
+            }
+        }
+    }
+
+    let statistic = null;
+
+    let pValue = null;
+
+    if (testRounds > 0 && variance > 0) {
+
+        statistic = 0;
+
+        for (let i = 0; i < TOTAL_CELLS; i++) {
+
+            statistic += Math.pow(
+                observed[i] - expected[i],
+                2
+            );
+        }
+
+        statistic /=
+            variance * TOTAL_CELLS /
+            (TOTAL_CELLS - 1);
+
+        pValue = chiSquarePValue(
+            statistic,
+            TOTAL_CELLS - 1
+        );
+    }
+
+    const posterior = hits.map((hit, index) => ({
+
+        cell: index + 1,
+
+        hits: hit,
+
+        trials: trials[index],
+
+        mean: (1 + hit) / (2 + trials[index])
+    }));
+
+    const ranked = [...posterior].sort(
+        (a, b) => b.mean - a.mean
+    );
+
+    return {
+        logged,
+        testRounds,
+        statistic,
+        pValue,
+        posterior,
+        ranked
+    };
+}
+
+
+/* =====================================================
+   CONFIGURATION
+===================================================== */
+
+function initializeMines() {
+
+    $("mines").replaceChildren();
+
+    for (let i = 1; i < TOTAL_CELLS; i++) {
+
+        const option =
+            document.createElement("option");
+
+        option.value = i;
+
+        option.textContent =
+            i + (i === 1 ? " Mine" : " Mines");
+
+        $("mines").appendChild(option);
+    }
+
+    $("mines").value = 2;
+}
+
+function initializePicks(preferred = getPicks()) {
+
+    const maximum =
+        TOTAL_CELLS -
+        getMines() -
+        revealed.size;
+
+    $("picks").replaceChildren();
+
+    for (let i = 1; i <= maximum; i++) {
+
+        const option =
+            document.createElement("option");
+
+        option.value = i;
+
+        option.textContent =
+            i + (i === 1 ? " Cell" : " Cells");
+
+        $("picks").appendChild(option);
+    }
+
+    const desired =
+        Number.isInteger(preferred)
+            ? preferred
+            : 1;
+
+    $("picks").value =
+        clamp(desired, 1, maximum);
+}
+
+
+/* =====================================================
+   INTERACTIVE BOARD
+===================================================== */
+
+function toggleRevealed(cell) {
+
+    if (pending) {
+        return;
+    }
+
+    if (revealed.has(cell)) {
+
+        revealed.delete(cell);
+
+    } else {
+
+        const remainingGems =
+            TOTAL_CELLS -
+            getMines() -
+            revealed.size;
+
+        if (remainingGems <= 1) {
+
+            toast(
+                "Keep at least one unrevealed gem available."
+            );
+
+            return;
+        }
+
+        revealed.add(cell);
+    }
+
+    candidates = [];
+
+    cancelSimulation();
+
+    initializePicks();
+
+    suggestMultiplier();
+
+    refresh();
+
+    saveDatabase();
+}
+
+function togglePendingMine(cell) {
+
+    if (!pending || revealed.has(cell)) {
+        return;
+    }
+
+    const index = pending.mineCells.indexOf(cell);
+
+    if (index >= 0) {
+
+        pending.mineCells.splice(index, 1);
+
+    } else {
+
+        pending.mineCells.push(cell);
+    }
+
+    renderGrid();
+
+    renderAnalysis();
+}
+
+function handleCellClick(cell) {
+
+    if (pending) {
+
+        togglePendingMine(cell);
+
+    } else {
+
+        toggleRevealed(cell);
+    }
+}
+
+function renderGrid() {
+
+    const grid = $("grid");
+
+    grid.replaceChildren();
+
+    const nextProbability = safeProbability(
+        TOTAL_CELLS,
+        getMines(),
+        revealed.size,
+        1
+    );
+
+    for (let i = 1; i <= TOTAL_CELLS; i++) {
+
+        const cell =
+            document.createElement("button");
+
+        cell.type = "button";
+
+        cell.className = "cell";
+
+        cell.disabled =
+            Boolean(pending) &&
+            revealed.has(i);
+
+        const number =
+            document.createElement("span");
+
+        number.textContent =
+            String(i).padStart(2, "0");
+
+        const state =
+            document.createElement("small");
+
+        if (revealed.has(i)) {
+
+            cell.classList.add("revealed");
+
+            state.textContent = "GEM";
+
+            cell.title =
+                "Already-revealed safe gem";
+
+        } else {
+
+            state.textContent =
+                percent(nextProbability, 1);
+
+            cell.title =
+                "Unopened cell: " +
+                percent(nextProbability) +
+                " marginal safety";
+
+            if (candidates.includes(i)) {
+
+                cell.classList.add("candidate");
+            }
+
+            if (
+                pending &&
+                pending.mineCells.includes(i)
+            ) {
+
+                cell.classList.add("exploded");
+
+                state.textContent = "MINE";
+
+                cell.title = "Marked exploded mine";
+            }
+        }
+
+        cell.appendChild(number);
+
+        cell.appendChild(state);
+
+        cell.addEventListener("click", () => {
+
+            handleCellClick(i);
+        });
+
+        grid.appendChild(cell);
+    }
+}
+
+
+/* =====================================================
+   DASHBOARD RENDERING
+===================================================== */
+
+function renderAnalysis() {
+
+    const config = currentConfiguration();
+
+    const probability = currentProbability();
+
+    const risk = 1 - probability;
+
+    const target = getTarget();
+
+    const passes =
+        probability + 1e-12 >= target;
+
+    const next = safeProbability(
+        TOTAL_CELLS,
+        config.mines,
+        config.revealed,
+        1
+    );
+
+    $("safeProbability").textContent =
+        percent(probability);
+
+    $("mineRisk").textContent =
+        percent(risk);
+
+    $("mineCount").textContent =
+        config.mines;
+
+    $("revealedCount").textContent =
+        config.revealed;
+
+    $("gemCount").textContent =
+        config.remaining - config.mines;
+
+    $("unknownCount").textContent =
+        config.remaining;
+
+    $("nextSafety").textContent =
+        percent(next);
+
+    $("candidateCount").textContent =
+        config.picks;
+
+    $("targetValue").textContent =
+        percent(target, 1);
+
+    $("targetSatisfied").textContent =
+        passes ? "Yes" : "No";
+
+    $("targetSatisfied").className =
+        passes ? "green" : "red";
+
+    $("ringValue").textContent =
+        percent(probability, 1);
+
+    $("ringValue").style.color =
+        passes ? "#34d399" : "#fbbf24";
+
+    const ringColor =
+        passes ? "#34d399" : "#fbbf24";
+
+    $("probabilityRing").style.background =
+        `conic-gradient(
+            ${ringColor} ${probability * 100}%,
+            #1f3048 0%
+        )`;
+
+    $("probabilityBar").style.width =
+        probability * 100 + "%";
+
+    $("probabilityBar").style.background =
+        ringColor;
+
+    $("targetMessage").textContent =
+        passes
+            ? "✓ Mathematical probability meets the target"
+            : "Mathematical probability is below the target";
+
+    $("targetMessage").style.color =
+        passes ? "#34d399" : "#fb7185";
+
+    $("selectionText").textContent =
+        pending
+            ? "Candidate cells: " +
+              candidates.join(" • ") +
+              (pending.mineCells.length
+                  ? " | Mines: " +
+                    pending.mineCells
+                        .slice()
+                        .sort((a, b) => a - b)
+                        .join(" • ")
+                  : "")
+            : "Ready for analysis";
+
+    $("generateBtn").disabled = Boolean(pending);
+
+    $("winBtn").disabled = !pending;
+
+    $("lossBtn").disabled = !pending;
+
+    $("voidBtn").disabled = !pending;
+
+    $("resetBoardBtn").disabled = Boolean(pending);
+
+    $("mines").disabled = Boolean(pending);
+
+    $("picks").disabled = Boolean(pending);
+
+    $("importBtn").disabled = Boolean(pending);
+
+    $("clearHistory").disabled = Boolean(pending);
+
+    $("stake").disabled = Boolean(pending);
+
+    $("multiplier").disabled = Boolean(pending);
+
+    const multiplier =
+        pending ? pending.multiplier : getMultiplier();
+
+    const stake =
+        pending ? pending.stake : getStake();
+
+    const economics = economicAnalysis(
+        probability,
+        multiplier
+    );
+
+    $("potentialWin").textContent =
+        formatMoney(stake * (multiplier - 1));
+
+    $("potentialWin").className =
+        "metric-number " +
+        (stake > 0 ? "cyan" : "muted");
+
+    $("breakEvenMultiplier").textContent =
+        multiplierText(economics.breakEven);
+
+    $("expectedValue").textContent =
+        percent(economics.expectedValue);
+
+    $("expectedValue").className =
+        economics.expectedValue >= 0 ? "green" : "red";
+
+    $("houseEdge").textContent =
+        percent(economics.houseEdge);
+
+    $("houseEdge").className =
+        economics.houseEdge <= 0 ? "green" : "red";
+
+    $("kellyFraction").textContent =
+        economics.kelly > 0
+            ? percent(economics.kelly)
+            : "0% (no bet)";
+
+    $("kellyFraction").className =
+        economics.kelly > 0 ? "green" : "muted";
+
+    $("expectedStreak").textContent =
+        probability < 1
+            ? (1 / (1 - probability)).toFixed(1) + " rounds"
+            : "--";
+}
+
+
+/* =====================================================
+   CANDIDATE GENERATION AND RECORDING
+===================================================== */
+
+function generateCandidates() {
+
+    if (pending) {
+        return;
+    }
+
+    candidates = sampleCandidates(getPicks());
+
+    pending = {
+
+        mines: getMines(),
+
+        revealed: revealed.size,
+
+        revealedCells: [...revealed],
+
+        cells: [...candidates],
+
+        mineCells: [],
+
+        stake: getStake(),
+
+        multiplier: getMultiplier(),
+
+        probability: currentProbability()
+    };
+
+    renderGrid();
+
+    renderAnalysis();
+
+    saveDatabase();
+}
+
+function recordOutcome(win) {
+
+    if (!pending) {
+        return;
+    }
+
+    records.push({
+
+        ...pending,
+
+        mineCells: win
+            ? []
+            : pending.mineCells
+                .slice()
+                .sort((a, b) => a - b),
+
+        win,
+
+        timestamp: Date.now()
+    });
+
+    pending = null;
+
+    candidates = [];
+
+    revealed.clear();
+
+    initializePicks();
+
+    suggestMultiplier();
+
+    cancelSimulation();
+
+    refresh();
+
+    saveDatabase();
+
+    toast(
+        win
+            ? "Successful outcome recorded."
+            : "Mine outcome recorded."
+    );
+}
+
+function cancelPending() {
+
+    if (!pending) {
+        return;
+    }
+
+    if (!confirm(
+        "Cancel this selection only if it was not tested?"
+    )) {
+        return;
+    }
+
+    cancelled++;
+
+    pending = null;
+
+    candidates = [];
+
+    refresh();
+
+    saveDatabase();
+
+    toast("Untested selection cancelled.");
+}
+
+function resetBoard() {
+
+    if (pending) {
+        return;
+    }
+
+    candidates = [];
+
+    revealed.clear();
+
+    initializePicks();
+
+    suggestMultiplier();
+
+    cancelSimulation();
+
+    refresh();
+
+    saveDatabase();
+}
+
+
+/* =====================================================
+   RELIABILITY REPORT
+===================================================== */
+
+function renderSession() {
+
+    const totals = sessionTotals();
+
+    $("sessionNet").textContent =
+        formatMoney(totals.net);
+
+    $("sessionNet").className =
+        "metric-number " +
+        (totals.net > 0
+            ? "green"
+            : totals.net < 0
+                ? "red"
+                : "muted");
+
+    $("totalWagered").textContent =
+        formatMoney(totals.wagered);
+
+    $("returnOnStake").textContent =
+        totals.roi === null
+            ? "--"
+            : percent(totals.roi);
+
+    $("returnOnStake").className =
+        "metric-number " +
+        (totals.roi === null
+            ? "orange"
+            : totals.roi >= 0
+                ? "green"
+                : "red");
+}
+
+function renderStatistics() {
+
+    const stats =
+        calculateStatistics(records);
+
+    $("totalRounds").textContent =
+        stats.count.toLocaleString();
+
+    $("totalWins").textContent =
+        stats.successes.toLocaleString();
+
+    $("totalLosses").textContent =
+        stats.failures.toLocaleString();
+
+    $("observedAccuracy").textContent =
+        percent(stats.actual);
+
+    $("expectedAccuracy").textContent =
+        percent(stats.expected);
+
+    $("reportActual").textContent =
+        percent(stats.actual);
+
+    $("reportExpected").textContent =
+        percent(stats.expected);
+
+    $("recordCount").textContent =
+        stats.count.toLocaleString() +
+        " completed rounds";
+
+    $("voidCount").textContent =
+        cancelled.toLocaleString();
+
+    if (stats.count) {
+
+        const difference =
+            stats.difference * 100;
+
+        $("reportDifference").textContent =
+            (difference >= 0 ? "+" : "") +
+            difference.toFixed(2) +
+            " pp";
+
+        $("reportDifference").className =
+            difference >= 0 ? "green" : "red";
+
+        $("brierScore").textContent =
+            stats.brier.toFixed(5);
+
+        $("zScore").textContent =
+            stats.deviation === null
+                ? "--"
+                : stats.deviation.toFixed(3);
+
+        $("performanceMessage").textContent =
+            "Observed accuracy: " +
+            percent(stats.actual) +
+            ". Expected random baseline: " +
+            percent(stats.expected) +
+            ". Differences can occur through random " +
+            "variation and do not establish predictive ability.";
+
+    } else {
+
+        $("reportDifference").textContent = "--";
+
+        $("brierScore").textContent = "--";
+
+        $("zScore").textContent = "--";
+
+        $("performanceMessage").textContent =
+            "Record outcomes to begin performance evaluation.";
+    }
+
+    // Wilson intervals are calculated only for
+    // identical configurations.
+
+    const config = currentConfiguration();
+
+    const matching = records.filter(record =>
+
+        record.mines === config.mines &&
+
+        record.revealed === config.revealed &&
+
+        record.cells.length === config.picks
+    );
+
+    const matchingStats =
+        calculateStatistics(matching);
+
+    $("matchingRounds").textContent =
+        matching.length;
+
+    $("matchingAccuracy").textContent =
+        percent(matchingStats.actual);
+
+    const interval = wilsonInterval(
+
+        matchingStats.successes,
+
+        matchingStats.count
+    );
+
+    if (interval) {
+
+        $("confidenceInterval").textContent =
+            percent(interval.lower, 1) +
+            " – " +
+            percent(interval.upper, 1);
+
+        const baseline = currentProbability();
+
+        const inside =
+            baseline >= interval.lower &&
+            baseline <= interval.upper;
+
+        let message;
+
+        if (matching.length < 100) {
+
+            message =
+                "Limited matching sample. The interval " +
+                "may be wide and observed accuracy unstable.";
+
+        } else if (inside) {
+
+            message =
+                "The mathematical baseline lies within " +
+                "the observed 95% confidence interval.";
+
+        } else {
+
+            message =
+                "The observed interval excludes the baseline. " +
+                "Check data quality, independence and selection " +
+                "bias before interpreting this difference.";
+        }
+
+        $("reliabilityMessage").textContent =
+            message +
+            " The interval assumes independent, " +
+            "consistently recorded trials.";
+
+    } else {
+
+        $("confidenceInterval").textContent =
+            "--";
+
+        $("reliabilityMessage").textContent =
+            "No outcomes recorded for the current configuration.";
+    }
+
+    const binomial = binomialUpperTail(
+        matchingStats.successes,
+        matchingStats.count,
+        currentProbability()
+    );
+
+    if (binomial === null) {
+
+        $("binomialPValue").textContent = "--";
+
+        $("binomialPValue").className = "";
+
+    } else {
+
+        $("binomialPValue").textContent =
+            binomial.toFixed(4);
+
+        $("binomialPValue").className =
+            binomial < 0.05 ? "green" : "";
+
+        $("binomialPValue").title =
+            "One-sided exact test that observed wins " +
+            "exceed the mathematical baseline. Repeated " +
+            "looks at the data inflate false positives.";
+    }
+
+    renderCalibration();
+
+    renderMineAudit();
+}
+
+function renderCalibration() {
+
+    const body = $("calibrationTable");
+
+    body.replaceChildren();
+
+    for (const bucket of calibrationBuckets(records)) {
+
+        const row = document.createElement("tr");
+
+        appendTableCell(
+            row,
+            percent(bucket.lower, 0) +
+            "–" +
+            percent(bucket.upper, 0)
+        );
+
+        appendTableCell(
+            row,
+            bucket.count
+                ? percent(bucket.predicted, 1)
+                : "–",
+            "cyan"
+        );
+
+        appendTableCell(
+            row,
+            bucket.count
+                ? percent(bucket.observed, 1)
+                : "–",
+            "green"
+        );
+
+        appendTableCell(row, bucket.count);
+
+        body.appendChild(row);
+    }
+}
+
+function renderMineAudit() {
+
+    const audit = mineAudit(records);
+
+    $("mineCellCount").textContent = audit.logged;
+
+    const top = audit.ranked[0];
+
+    $("mineCellTop").textContent =
+        top && top.trials > 0
+            ? "Cell " + top.cell +
+              " (" + percent(top.mean, 1) + ")"
+            : "--";
+
+    $("mineCellPValue").textContent =
+        audit.pValue === null
+            ? "--"
+            : audit.pValue.toFixed(4);
+
+    $("mineCellPValue").className =
+        audit.pValue !== null && audit.pValue < 0.05
+            ? "orange"
+            : "";
+
+    const active =
+        audit.pValue !== null &&
+        audit.pValue < 0.001;
+
+    $("learnerState").textContent =
+        active
+            ? "Weighted selection"
+            : "Uniform (gated)";
+
+    $("learnerState").className =
+        active ? "green" : "muted";
+
+    if (!audit.logged) {
+
+        $("mineAuditMessage").textContent =
+            "Log every mine the site reveals after a loss to " +
+            "test placement uniformity and feed the learner.";
+
+    } else if (audit.pValue === null) {
+
+        $("mineAuditMessage").textContent =
+            "Not testable yet: the uniformity test needs rounds " +
+            "where every mine was logged and no cell was opened " +
+            "before the loss.";
+
+    } else if (active) {
+
+        $("mineAuditMessage").textContent =
+            "Placement deviates from uniform (p = " +
+            audit.pValue.toFixed(4) +
+            "). Candidate selection now favors low-risk cells; " +
+            "treat this as experimental until confirmed with " +
+            "much more data.";
+
+    } else if (audit.pValue < 0.05) {
+
+        $("mineAuditMessage").textContent =
+            "Weak deviation signal (p = " +
+            audit.pValue.toFixed(4) +
+            "). This is not strong enough evidence, so the " +
+            "learner keeps uniform selection.";
+
+    } else {
+
+        $("mineAuditMessage").textContent =
+            "No deviation from uniform placement detected " +
+            "(p = " + audit.pValue.toFixed(4) +
+            "). The learner stays at the uniform baseline.";
+    }
+}
+
+
+/* =====================================================
+   PROBABILITY MATRIX
+===================================================== */
+
+function appendTableCell(row, text, className = "") {
+
+    const cell = document.createElement("td");
+
+    cell.textContent = text;
+
+    if (className) {
+        cell.className = className;
+    }
+
+    row.appendChild(cell);
+}
+
+function renderProbabilityTable() {
+
+    const body = $("probabilityTable");
+
+    body.replaceChildren();
+
+    const config = currentConfiguration();
+
+    const maxSelections =
+        config.remaining - config.mines;
+
+    const target = getTarget();
+
+    for (let k = 1; k <= maxSelections; k++) {
+
+        const p = safeProbability(
+            TOTAL_CELLS,
+            config.mines,
+            config.revealed,
+            k
+        );
+
+        const row =
+            document.createElement("tr");
+
+        if (k === config.picks) {
+            row.classList.add("active");
+        }
+
+        const meets =
+            p + 1e-12 >= target;
+
+        appendTableCell(row, k);
+
+        appendTableCell(
+            row,
+            percent(p),
+            "green"
+        );
+
+        appendTableCell(
+            row,
+            percent(1 - p),
+            "red"
+        );
+
+        appendTableCell(
+            row,
+            meets ? "MET" : "BELOW",
+            meets ? "green" : "orange"
+        );
+
+        appendTableCell(
+            row,
+            p > 0 ? (1 / p).toFixed(3) + "×" : "--",
+            "cyan"
+        );
+
+        appendTableCell(
+            row,
+            (p * 1000).toFixed(2)
+        );
+
+        body.appendChild(row);
+    }
+}
+
+
+/* =====================================================
+   BREAK-EVEN MATRIX
+===================================================== */
+
+function renderBreakEvenMatrix() {
+
+    const head = $("matrixHead");
+
+    head.replaceChildren();
+
+    const corner = document.createElement("th");
+
+    corner.textContent = "Mines \\ Picks";
+
+    head.appendChild(corner);
+
+    for (let picks = 1; picks < TOTAL_CELLS; picks++) {
+
+        const cell = document.createElement("th");
+
+        cell.textContent = picks;
+
+        head.appendChild(cell);
+    }
+
+    const body = $("matrixBody");
+
+    body.replaceChildren();
+
+    const config = currentConfiguration();
+
+    for (let mines = 1; mines < TOTAL_CELLS; mines++) {
+
+        const row = document.createElement("tr");
+
+        const label = document.createElement("th");
+
+        label.textContent = mines;
+
+        row.appendChild(label);
+
+        for (
+            let picks = 1;
+            picks < TOTAL_CELLS;
+            picks++
+        ) {
+
+            const cell = document.createElement("td");
+
+            if (picks > TOTAL_CELLS - mines) {
+
+                cell.textContent = "–";
+
+                cell.className = "muted";
+
+            } else {
+
+                const probability = safeProbability(
+                    TOTAL_CELLS,
+                    mines,
+                    0,
+                    picks
+                );
+
+                cell.textContent =
+                    compactMultiplier(1 / probability);
+
+                cell.title =
+                    mines + " mines • " +
+                    picks + " picks • break-even " +
+                    multiplierText(1 / probability);
+
+                if (
+                    mines === config.mines &&
+                    picks === config.picks
+                ) {
+
+                    cell.className = "active-cell";
+                }
+            }
+
+            row.appendChild(cell);
+        }
+
+        body.appendChild(row);
+    }
+}
+
+
+/* =====================================================
+   HISTORY TABLE
+===================================================== */
+
+function renderHistory() {
+
+    const body = $("historyTable");
+
+    body.replaceChildren();
+
+    if (!records.length) {
+
+        const row =
+            document.createElement("tr");
+
+        const empty =
+            document.createElement("td");
+
+        empty.colSpan = 8;
+
+        empty.textContent =
+            "No outcomes recorded yet.";
+
+        empty.className = "muted";
+
+        row.appendChild(empty);
+
+        body.appendChild(row);
+
+        return;
+    }
+
+    const recent = records
+        .slice(-100)
+        .reverse();
+
+    recent.forEach((record, index) => {
+
+        const row =
+            document.createElement("tr");
+
+        appendTableCell(
+            row,
+            records.length - index
+        );
+
+        appendTableCell(
+            row,
+            record.mines
+        );
+
+        appendTableCell(
+            row,
+            record.revealed
+        );
+
+        appendTableCell(
+            row,
+            record.cells.join(", ")
+        );
+
+        appendTableCell(
+            row,
+            percent(record.probability)
+        );
+
+        appendTableCell(
+            row,
+            record.win ? "SAFE" : "MINE",
+            record.win ? "green" : "red"
+        );
+
+        const profit = recordProfit(record);
+
+        appendTableCell(
+            row,
+            profit === null ? "--" : formatMoney(profit),
+            profit === null
+                ? "muted"
+                : profit >= 0
+                    ? "green"
+                    : "red"
+        );
+
+        appendTableCell(
+            row,
+            record.timestamp
+                ? new Date(
+                    record.timestamp
+                  ).toLocaleString()
+                : "Unknown"
+        );
+
+        body.appendChild(row);
+    });
+}
+
+
+/* =====================================================
+   PERFORMANCE CHART
+   NO EXTERNAL CHART LIBRARY
+===================================================== */
+
+function drawChart() {
+
+    const canvas = $("chart");
+
+    const ctx = canvas.getContext("2d");
+
+    const rect = canvas.getBoundingClientRect();
+
+    const width = rect.width;
+
+    const height = rect.height;
+
+    if (!width || !height) {
+        return;
+    }
+
+    const ratio =
+        window.devicePixelRatio || 1;
+
+    canvas.width = Math.round(width * ratio);
+
+    canvas.height = Math.round(height * ratio);
+
+    ctx.setTransform(
+        ratio, 0, 0, ratio, 0, 0
+    );
+
+    ctx.clearRect(0, 0, width, height);
+
+    const padding = {
+
+        left: 45,
+
+        right: 22,
+
+        top: 20,
+
+        bottom: 32
+    };
+
+    const plotWidth =
+        width - padding.left - padding.right;
+
+    const plotHeight =
+        height - padding.top - padding.bottom;
+
+    ctx.font = "11px Arial";
+
+    ctx.textBaseline = "middle";
+
+    for (let i = 0; i <= 5; i++) {
+
+        const value = i / 5;
+
+        const y =
+            padding.top +
+            plotHeight * (1 - value);
+
+        ctx.strokeStyle = "#22344c";
+
+        ctx.lineWidth = 1;
+
+        ctx.beginPath();
+
+        ctx.moveTo(padding.left, y);
+
+        ctx.lineTo(
+            width - padding.right,
+            y
+        );
+
+        ctx.stroke();
+
+        ctx.fillStyle = "#8298b5";
+
+        ctx.textAlign = "right";
+
+        ctx.fillText(
+            Math.round(value * 100) + "%",
+            padding.left - 7,
+            y
+        );
+    }
+
+    if (!records.length) {
+
+        ctx.fillStyle = "#8496b2";
+
+        ctx.textAlign = "center";
+
+        ctx.fillText(
+            "No performance data yet",
+            width / 2,
+            height / 2
+        );
+
+        return;
+    }
+
+    let cumulativeWins = 0;
+
+    let cumulativeExpected = 0;
+
+    const actual = [];
+
+    const predicted = [];
+
+    records.forEach((record, index) => {
+
+        cumulativeWins += record.win ? 1 : 0;
+
+        cumulativeExpected +=
+            record.probability;
+
+        actual.push(
+            cumulativeWins / (index + 1)
+        );
+
+        predicted.push(
+            cumulativeExpected / (index + 1)
+        );
+    });
+
+    function plot(values, color) {
+
+        ctx.strokeStyle = color;
+
+        ctx.lineWidth = 2;
+
+        ctx.beginPath();
+
+        values.forEach((value, index) => {
+
+            const x =
+                padding.left +
+                (
+                    index /
+                    Math.max(values.length - 1, 1)
+                ) * plotWidth;
+
+            const y =
+                padding.top +
+                (1 - value) * plotHeight;
+
+            if (index === 0) {
+
+                ctx.moveTo(x, y);
+
+            } else {
+
+                ctx.lineTo(x, y);
+            }
+        });
+
+        ctx.stroke();
+
+        const last = values[values.length - 1];
+
+        const x =
+            values.length === 1
+                ? padding.left
+                : padding.left + plotWidth;
+
+        const y =
+            padding.top +
+            (1 - last) * plotHeight;
+
+        ctx.fillStyle = color;
+
+        ctx.beginPath();
+
+        ctx.arc(x, y, 4, 0, Math.PI * 2);
+
+        ctx.fill();
+    }
+
+    plot(predicted, "#fbbf24");
+
+    plot(actual, "#22d3ee");
+
+    ctx.fillStyle = "#8298b5";
+
+    ctx.textAlign = "left";
+
+    ctx.fillText(
+        "1",
+        padding.left,
+        height - 12
+    );
+
+    ctx.textAlign = "right";
+
+    ctx.fillText(
+        records.length.toLocaleString(),
+        width - padding.right,
+        height - 12
+    );
+}
+
+
+/* =====================================================
+   IMPORT AND EXPORT
+===================================================== */
+
+function downloadFile(content, name, type) {
+
+    const blob = new Blob(
+        [content],
+        { type }
+    );
+
+    const url =
+        URL.createObjectURL(blob);
+
+    const link =
+        document.createElement("a");
+
+    link.href = url;
+
+    link.download = name;
+
+    document.body.appendChild(link);
+
+    link.click();
+
+    link.remove();
+
+    setTimeout(() => {
+
+        URL.revokeObjectURL(url);
+
+    }, 1000);
+}
+
+function exportJSON() {
+
+    const output = {
+
+        version: 2,
+
+        exportedAt: new Date().toISOString(),
+
+        cancelled,
+
+        records
+    };
+
+    downloadFile(
+
+        JSON.stringify(output, null, 2),
+
+        "minelab_v2_history.json",
+
+        "application/json"
+    );
+}
+
+function exportCSV() {
+
+    const lines = [
+
+        [
+            "Round",
+            "Mines",
+            "Revealed",
+            "CandidateCells",
+            "MineCells",
+            "Probability",
+            "Stake",
+            "Profit",
+            "Result",
+            "Timestamp"
+        ].join(",")
+    ];
+
+    records.forEach((record, index) => {
+
+        const profit = recordProfit(record);
+
+        const line = [
+
+            index + 1,
+
+            record.mines,
+
+            record.revealed,
+
+            '"' + record.cells.join(" ") + '"',
+
+            '"' + (record.mineCells || []).join(" ") + '"',
+
+            record.probability.toFixed(10),
+
+            (record.stake || 0).toFixed(2),
+
+            profit === null ? "" : profit.toFixed(2),
+
+            record.win ? "SAFE" : "MINE",
+
+            record.timestamp
+                ? new Date(
+                    record.timestamp
+                  ).toISOString()
+                : ""
+
+        ].join(",");
+
+        lines.push(line);
+    });
+
+    downloadFile(
+
+        lines.join("\n"),
+
+        "minelab_v2_history.csv",
+
+        "text/csv;charset=utf-8"
+    );
+}
+
+async function importJSON(event) {
+
+    const file = event.target.files[0];
+
+    if (!file) {
+        return;
+    }
+
+    try {
+
+        if (file.size > 20000000) {
+
+            throw new Error("File too large.");
+        }
+
+        const text = await file.text();
+
+        const data = JSON.parse(text);
+
+        const importedRecords =
+            Array.isArray(data)
+                ? data
+                : data?.records;
+
+        if (!Array.isArray(importedRecords)) {
+
+            throw new Error(
+                "Invalid history format."
+            );
+        }
+
+        const validated = importedRecords
+            .map(normalizeRecord)
+            .filter(Boolean);
+
+        if (!validated.length) {
+
+            throw new Error(
+                "No valid outcomes found."
+            );
+        }
+
+        if (pending) {
+
+            throw new Error(
+                "Complete the pending selection first."
+            );
+        }
+
+        const approved = confirm(
+
+            "Import " +
+            validated.length +
+            " valid outcomes? " +
+
+            "This replaces your current history. " +
+
+            "Invalid records ignored: " +
+            (importedRecords.length - validated.length)
+        );
+
+        if (!approved) {
+            return;
+        }
+
+        records = validated;
+
+        cancelled =
+            Number.isSafeInteger(data.cancelled) &&
+            data.cancelled >= 0
+                ? data.cancelled
+                : 0;
+
+        saveDatabase();
+
+        refresh();
+
+        toast(
+            validated.length +
+            " outcomes imported successfully."
+        );
+
+    } catch (error) {
+
+        toast(
+            "Import failed: " +
+            error.message
+        );
+
+    } finally {
+
+        event.target.value = "";
+    }
+}
+
+function clearHistory() {
+
+    if (pending) {
+        return;
+    }
+
+    if (!confirm(
+        "Permanently remove all recorded outcomes?"
+    )) {
+        return;
+    }
+
+    records = [];
+
+    cancelled = 0;
+
+    saveDatabase();
+
+    refresh();
+
+    toast("History cleared.");
+}
+
+
+/* =====================================================
+   GLOBAL REFRESH
+===================================================== */
+
+function refresh() {
+
+    renderGrid();
+
+    renderAnalysis();
+
+    renderStatistics();
+
+    renderSession();
+
+    renderProbabilityTable();
+
+    renderBreakEvenMatrix();
+
+    renderHistory();
+
+    drawChart();
+}
+
+
+/* =====================================================
+   EVENT LISTENERS
+===================================================== */
+
+$("mines").addEventListener("change", () => {
+
+    revealed.clear();
+
+    candidates = [];
+
+    initializePicks();
+
+    suggestMultiplier();
+
+    cancelSimulation();
+
+    refresh();
+
+    saveDatabase();
+});
+
+$("picks").addEventListener("change", () => {
+
+    candidates = [];
+
+    suggestMultiplier();
+
+    cancelSimulation();
+
+    refresh();
+
+    saveDatabase();
+});
+
+$("multiplier").addEventListener("input", () => {
+
+    renderAnalysis();
+
+    renderSession();
+
+    saveDatabase();
+});
+
+$("stake").addEventListener("input", () => {
+
+    renderAnalysis();
+
+    renderSession();
+
+    saveDatabase();
+});
+
+$("target").addEventListener("input", () => {
+
+    renderAnalysis();
+
+    renderProbabilityTable();
+
+    saveDatabase();
+});
+
+$("target").addEventListener("change", () => {
+
+    $("target").value =
+        getTarget() * 100;
+});
+
+$("iterations").addEventListener(
+    "change",
+    cancelSimulation
+);
+
+$("generateBtn").addEventListener(
+    "click",
+    generateCandidates
+);
+
+$("simulateBtn").addEventListener(
+    "click",
+    runSimulation
+);
+
+$("resetBoardBtn").addEventListener(
+    "click",
+    resetBoard
+);
+
+$("winBtn").addEventListener(
+    "click",
+    () => recordOutcome(true)
+);
+
+$("lossBtn").addEventListener(
+    "click",
+    () => recordOutcome(false)
+);
+
+$("voidBtn").addEventListener(
+    "click",
+    cancelPending
+);
+
+$("exportJson").addEventListener(
+    "click",
+    exportJSON
+);
+
+$("exportCsv").addEventListener(
+    "click",
+    exportCSV
+);
+
+$("importBtn").addEventListener(
+    "click",
+    () => $("fileInput").click()
+);
+
+$("fileInput").addEventListener(
+    "change",
+    importJSON
+);
+
+$("clearHistory").addEventListener(
+    "click",
+    clearHistory
+);
+
+window.addEventListener(
+    "resize",
+    drawChart
+);
+
+
+/* =====================================================
+   APPLICATION INITIALIZATION
+===================================================== */
+
+function initializeApplication() {
+
+    initializeMines();
+
+    initializePicks(1);
+
+    loadDatabase();
+
+    if ($("multiplier").value === "") {
+
+        suggestMultiplier();
+    }
+
+    refresh();
+
+    runSimulation();
+}
+
+initializeApplication();
+
+</script>
+
+</body>
+</html>
